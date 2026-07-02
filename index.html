@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极客视界 - 影视动漫推荐</title>
+    <style>
+        /* 基础样式与暗色主题 */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-sub: #aaaaaa;
+            --accent-color: #e50914; /* 类似Netflix红 */
+            --accent-hover: #b2070f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 导航栏 */
+        header {
+            background-color: #000;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* 首页视图：两大板块 */
+        #home-view {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 80px;
+        }
+
+        .category-card {
+            background-color: var(--card-bg);
+            flex: 1;
+            height: 300px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(229, 9, 20, 0.2);
+        }
+
+        .category-card h2 {
+            font-size: 36px;
+            z-index: 2;
+        }
+
+        .category-card p {
+            color: var(--text-sub);
+            z-index: 2;
+        }
+
+        /* 排行榜视图 */
+        #ranking-view {
+            display: none;
+        }
+
+        .back-btn {
+            background: none;
+            border: 1px solid var(--text-sub);
+            color: var(--text-sub);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--text-sub);
+            color: var(--bg-color);
+        }
+
+        .ranking-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .ranking-item {
+            background-color: var(--card-bg);
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .rank-num {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-color);
+            width: 50px;
+        }
+
+        .rank-info h3 {
+            margin: 0 0 5px 0;
+        }
+
+        .rank-info p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        /* 评论区设计 */
+        .comment-section {
+            margin-top: 50px;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .comment-section h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .comment-input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .comment-input-area textarea {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .comment-input-area button {
+            align-self: flex-end;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .comment-input-area button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-user {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .comment-date {
+            color: var(--text-sub);
+            font-size: 12px;
+            margin-left: 10px;
+            font-weight: normal;
+        }
+
+        .comment-text {
+            font-size: 15px;
+            line-height: 1.5;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header>
+        <h1 onclick="goHome()">🎥 极客视界</h1>
+        <span style="color: var(--text-sub);">发现好时光</span>
+    </header>
+
+    <div class="container">
+        <!-- 首页：板块选择 -->
+        <div id="home-view">
+            <div class="category-card" onclick="showRanking('movie')">
+                <h2>🎬 电影推荐</h2>
+                <p>探索全球百大经典电影</p>
+            </div>
+            <div class="category-card" onclick="showRanking('anime')">
+                <h2>✨ 动漫神作</h2>
+                <p>评分最高的热门番剧</p>
+            </div>
+        </div>
+
+        <!-- 排行榜与评论区视图 -->
+        <div id="ranking-view">
+            <button class="back-btn" onclick="goHome()">← 返回首页</button>
+            <h2 id="ranking-title">排行榜</h2>
+            
+            <!-- Top 10 列表 -->
+            <ul class="ranking-list" id="ranking-list">
+                <!-- JS 动态注入 -->
+            </ul>
+
+            <!-- 评论区 -->
+            <div class="comment-section">
+                <h3>💬 网友讨论区</h3>
+                
+                <div class="comment-input-area">
+                    <textarea id="comment-input" placeholder="看完榜单，留下你的神评论..."></textarea>
+                    <button onclick="postComment()">发布评论</button>
+                </div>
+
+                <div class="comment-list" id="comment-list">
+                    <!-- 预设的几条评论 -->
+                    <div class="comment-item">
+                        <div class="avatar" style="background-color: #4CAF50;">M</div>
+                        <div class="comment-content">
+                            <div class="comment-user">MovieFan2026 <span class="comment-date">刚刚</span></div>
+                            <p class="comment-text">第一名果然是实至名归，每年都要重温一遍！</p>
+                        </div>
+                    </div>
+                    <div class="comment-item">
+                        <div class="avatar" style="background-color: #2196F3;">A</div>
+                        <div class="comment-content">
+                            <div class="comment-user">ACG爱好者 <span class="comment-date">2小时前</span></div>
+                            <p class="comment-text">希望下次能加入科幻类的单独榜单。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 交互逻辑 -->
+    <script>
+        // 模拟数据
+        const data = {
+            movie: {
+                title: "🎬 电影 Top 10 排行榜",
+                items: [
+                    { name: "肖申克的救赎", desc: "希望让人自由。" },
+                    { name: "霸王别姬", desc: "风华绝代。" },
+                    { name: "阿甘正传", desc: "人生就像一盒巧克力。" },
+                    { name: "泰坦尼克号", desc: "失去的才是永恒的。" },
+                    { name: "千与千寻", desc: "最好的宫崎骏，最好的少女成长。" },
+                    { name: "辛德勒的名单", desc: "拯救一个人，就是拯救整个世界。" },
+                    { name: "盗梦空间", desc: "诺兰给你一场无法盗取的梦。" },
+                    { name: "星际穿越", desc: "爱是一种力量，让我们超越时空维度。" },
+                    { name: "楚门的世界", desc: "如果再也不能见到你，祝你早安，午安，晚安。" },
+                    { name: "三傻大闹宝莱坞", desc: "做自己，才能真正快乐。" }
+                ]
+            },
+            anime: {
+                title: "✨ 动漫 Top 10 排行榜",
+                items: [
+                    { name: "进击的巨人", desc: "献出你的心脏！" },
+                    { name: "钢之炼金术师 FA", desc: "等价交换原则。" },
+                    { name: "命运石之门", desc: "这一切都是命运石之门的选择。" },
+                    { name: "星际牛仔 (Cowboy Bebop)", desc: "See you space cowboy..." },
+                    { name: "新世纪福音战士 (EVA)", desc: "少年啊，成为神话吧！" },
+                    { name: "全职猎人 (Hunter x Hunter)", desc: "未知的冒险还在继续。" },
+                    { name: "鬼灭之刃", desc: "水之呼吸！" },
+                    { name: "排球少年!!", desc: "不准低头！排球是永远向上看的运动！" },
+                    { name: "咒术回战", desc: "天上天下，唯我独尊。" },
+                    { name: "葬送的芙莉莲", desc: "了解人类的旅程。" }
+                ]
+            }
+        };
+
+        const homeView = document.getElementById('home-view');
+        const rankingView = document.getElementById('ranking-view');
+        const rankingTitle = document.getElementById('ranking-title');
+        const rankingList = document.getElementById('ranking-list');
+
+        // 显示排行榜
+        function showRanking(type) {
+            homeView.style.display = 'none';
+            rankingView.style.display = 'block';
+            
+            const currentData = data[type];
+            rankingTitle.innerText = currentData.title;
+            
+            // 清空列表
+            rankingList.innerHTML = '';
+            
+            // 渲染列表
+            currentData.items.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'ranking-item';
+                li.innerHTML = `
+                    <div class="rank-num">${index + 1}</div>
+                    <div class="rank-info">
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
+                    </div>
+                `;
+                rankingList.appendChild(li);
+            });
+        }
+
+        // 返回首页
+        function goHome() {
+            homeView.style.display = 'flex';
+            rankingView.style.display = 'none';
+        }
+
+        // 发布评论逻辑
+        function postComment() {
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            
+            if (!text) {
+                alert('评论内容不能为空哦！');
+                return;
+            }
+
+            const commentList = document.getElementById('comment-list');
+            
+            // 创建新的评论 DOM
+            const newComment = document.createElement('div');
+            newComment.className = 'comment-item';
+            newComment.innerHTML = `
+                <div class="avatar" style="background-color: #E50914;">我</div>
+                <div class="comment-content">
+                    <div class="comment-user">游客用户 <span class="comment-date">刚刚</span></div>
+                    <p class="comment-text">${text}</p>
+                </div>
+            `;
+
+            // 插入到列表最前面
+            commentList.insertBefore(newComment, commentList.firstChild);
+            
+            // 清空输入框
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
